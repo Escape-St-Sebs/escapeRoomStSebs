@@ -43,6 +43,7 @@ export const leaderboardRouter = createTRPCRouter({
           where: { role: { not: "ADMIN" } },
           select: {
             name: true,
+            lastSolvedAt: true,
             _count: { select: { unlockedLocks: true } },
             lockSolves: {
               select: { solvedAt: true },
@@ -75,7 +76,8 @@ export const leaderboardRouter = createTRPCRouter({
         .map((u) => ({
           name: u.name,
           solved: u._count.unlockedLocks,
-          lastSolvedAt: u.lockSolves[0]?.solvedAt ?? null,
+          // Admin-set / tracked time first, else the newest recorded solve
+          lastSolvedAt: u.lastSolvedAt ?? u.lockSolves[0]?.solvedAt ?? null,
         }))
         .filter((u) => u.solved > 0)
         .sort((a, b) => {

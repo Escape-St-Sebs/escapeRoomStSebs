@@ -17,6 +17,7 @@ export const userRouter = createTRPCRouter({
             name: string;
             role: "USER" | "ADMIN";
             unlockedLocks: Record<string, number>;
+            lastSolvedAt: Date | null;
           }[];
         }
     > => {
@@ -27,6 +28,7 @@ export const userRouter = createTRPCRouter({
             id: true,
             name: true,
             role: true,
+            lastSolvedAt: true,
             unlockedLocks: {
               select: { id: true, pathId: true },
             },
@@ -80,6 +82,7 @@ export const userRouter = createTRPCRouter({
                 unlockedQrcodes: { set: [] },
                 unlockedPaths: { set: [] },
                 lockSolves: { deleteMany: {} },
+                lastSolvedAt: null,
               },
             });
             await linkStartPaths(ctx.db, input.id);
@@ -155,6 +158,7 @@ export const userRouter = createTRPCRouter({
         id: z.string(),
         name: z.string(),
         role: z.enum(["USER", "ADMIN"]),
+        lastSolvedAt: z.date().nullable().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -176,6 +180,7 @@ export const userRouter = createTRPCRouter({
               data: {
                 name: input.name,
                 role: input.role,
+                lastSolvedAt: input.lastSolvedAt,
               },
             });
             return { wasError: false, data: "modified UserCode" };

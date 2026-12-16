@@ -7,4 +7,5 @@ export type UserType = {
   password?: string;
   role: "USER" | "ADMIN";
   unlockedLocks: Record<string, number>;
+  lastSolvedAt: Date | null;
 };

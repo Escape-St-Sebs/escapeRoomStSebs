@@ -6,6 +6,7 @@ import User from "~/app/_components/main/users/user";
 import { type UserType } from "~/app/_components/main/users/userShared";
 import { swalContext } from "../../layoutStuff";
 import { api } from "~/trpc/react";
+import Datetime from "react-datetime";
 
 export default function Admin() {
   const swal = useContext(swalContext);
@@ -133,6 +134,7 @@ export default function Admin() {
     role: "USER",
     password: "",
     unlockedLocks: {},
+    lastSolvedAt: null,
   });
   function handleSubmit() {
     setShow(false);
@@ -310,6 +312,37 @@ export default function Admin() {
             type="switch"
             label="Admin"
           />
+          <Form.Group className="mt-3">
+            <Form.Label>Last find</Form.Label>
+            <div className="d-flex gap-2">
+              <div className="flex-grow-1">
+                <Datetime
+                  value={currentUser.lastSolvedAt ?? ""}
+                  inputProps={{ placeholder: "No finds recorded" }}
+                  onChange={(v) => {
+                    if (typeof v === "string") return;
+                    setCurrentUser({
+                      ...currentUser,
+                      lastSolvedAt: v.toDate(),
+                    });
+                  }}
+                />
+              </div>
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  setCurrentUser({ ...currentUser, lastSolvedAt: null })
+                }
+              >
+                Clear
+              </Button>
+            </div>
+            <Form.Text muted>
+              Updates when the player opens a new lock. Used to break ties on
+              the leaderboard (earlier wins). Set it by hand for progress made
+              before tracking started.
+            </Form.Text>
+          </Form.Group>
         </Modal.Body>
         <Modal.Footer>
           <Button

@@ -288,6 +288,14 @@ export const lockRouter = createTRPCRouter({
             },
           });
           if (lock?.combination === input.combination) {
+            // Re-entering a lock the player already has must not change their times
+            const alreadySolved =
+              (await ctx.db.user.count({
+                where: {
+                  id: ctx.session.userId,
+                  unlockedLocks: { some: { id: input.id } },
+                },
+              })) > 0;
             if (lock.unlockPathsId) {
               await ctx.db.user.update({
                 where: {
@@ -320,20 +328,28 @@ export const lockRouter = createTRPCRouter({
                 },
               });
             }
-            // Record the first time this user solved this lock (for the leaderboard)
-            await ctx.db.lockSolve.upsert({
-              where: {
-                userId_lockId: {
+            if (!alreadySolved) {
+              // Record when this player solved this lock (for the leaderboard)
+              const now = new Date();
+              await ctx.db.lockSolve.upsert({
+                where: {
+                  userId_lockId: {
+                    userId: ctx.session.userId,
+                    lockId: input.id,
+                  },
+                },
+                create: {
                   userId: ctx.session.userId,
                   lockId: input.id,
+                  solvedAt: now,
                 },
-              },
-              create: {
-                userId: ctx.session.userId,
-                lockId: input.id,
-              },
-              update: {},
-            });
+                update: {},
+              });
+              await ctx.db.user.update({
+                where: { id: ctx.session.userId },
+                data: { lastSolvedAt: now },
+              });
+            }
             if (lock.victoryLock) {
               await sendEmail(
                 "escapestsebs@gmail.com",

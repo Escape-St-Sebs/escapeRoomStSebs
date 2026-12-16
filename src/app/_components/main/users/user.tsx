@@ -1,5 +1,6 @@
 import { Card, ProgressBar } from "react-bootstrap";
 import { PersonCircle } from "react-bootstrap-icons";
+import moment from "moment";
 import { type UserType } from "./userShared";
 
 export default function User({
@@ -46,6 +47,11 @@ export default function User({
           {user.email}
           <br />
           Role: {user.role}
+          <br />
+          Last find:{" "}
+          {user.lastSolvedAt
+            ? moment(user.lastSolvedAt).format("MMM D, h:mm a")
+            : "None"}
           {Object.keys(max).map((el, i) => {
             return (
               <div key={i}>

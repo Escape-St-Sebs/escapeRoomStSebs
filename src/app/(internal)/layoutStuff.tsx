@@ -34,13 +34,21 @@ interface swal {
 
 interface session {
   isAdmin: boolean;
+  isLoggedIn: boolean;
+  logout: () => void;
 }
 
 export const swalContext = createContext((swalInfo: swal) => {
   console.log(swalInfo);
 });
 
-export const sessionContext = createContext<session>({ isAdmin: false });
+export const sessionContext = createContext<session>({
+  isAdmin: false,
+  isLoggedIn: false,
+  logout: () => {
+    return;
+  },
+});
 export const siteOptionsContext = createContext({
   card: "string;",
   card2: "",
@@ -60,6 +68,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [animating, setAnimating] = useState(false);
   const [theme, setTheme] = useState("auto");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [gottenSession, setGottenSession] = useState(false);
   const [gottenSiteOptions, setGottenSiteOptions] = useState(false);
   const siteOptionsQuery = api.siteOptions.getSiteOptions.useQuery(undefined, {
@@ -179,6 +188,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     }
     if (checkSession.data.valid) {
       setIsAdmin(checkSession.data.isAdmin);
+      setIsLoggedIn(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkSession]);
@@ -188,6 +198,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     mainText: "This is a test",
     icon: "error",
   });
+  const session = useMemo(
+    () => ({
+      isAdmin,
+      isLoggedIn,
+      logout: () => {
+        localStorage.removeItem("session");
+        setIsAdmin(false);
+        setIsLoggedIn(false);
+        // re-check the session the next time someone signs in
+        setGottenSession(false);
+      },
+    }),
+    [isAdmin, isLoggedIn],
+  );
   function handleClose() {
     setShow(false);
   }
@@ -211,7 +235,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <>
       <siteOptionsContext.Provider value={siteOptions}>
         <swalContext.Provider value={swal}>
-          <sessionContext.Provider value={{ isAdmin }}>
+          <sessionContext.Provider value={session}>
             {gottenSiteOptions ? children : ""}
           </sessionContext.Provider>
         </swalContext.Provider>

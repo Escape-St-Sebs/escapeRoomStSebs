@@ -15,23 +15,25 @@ html,
   font-size: 16px;
 }
 
+// Theme-aware colors: black/light grey in light mode, white/dark grey in dark mode
 thead {
-  border: 0.125rem solid black;
-  border-bottom: 0.3rem double black;
+  border: 0.125rem solid var(--bs-emphasis-color);
+  border-bottom: 0.3rem double var(--bs-emphasis-color);
 }
 
 tr:nth-child(even) td {
-  background-color: rgb(225, 225, 225);
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
 }
 
 th,
 td {
-  border: 0.125rem solid black;
+  border: 0.125rem solid var(--bs-emphasis-color);
   padding: 0.25rem;
 }
 
 table {
-  border: 0.125rem solid black;
+  border: 0.125rem solid var(--bs-emphasis-color);
 }
 
 .task-list-item-checkbox {

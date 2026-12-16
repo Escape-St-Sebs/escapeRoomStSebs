@@ -45,6 +45,8 @@ model User {
   unlockedQrcodes QrCodes[]
   unlockedPaths   Path[]
   lockSolves      LockSolve[]
+  // When the player last opened a new lock. Set automatically; admins can edit it.
+  lastSolvedAt    DateTime?
 }
 
 model Session {
