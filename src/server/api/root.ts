@@ -6,6 +6,7 @@ import { qrRouter } from "./routers/qr";
 import { userRouter } from "./routers/users";
 import { pathRouter } from "./routers/paths";
 import { siteOptionsRouter } from "./routers/siteOptions";
+import { leaderboardRouter } from "./routers/leaderboard";
 
 /**
  * This is the primary router for your server.
@@ -20,6 +21,7 @@ export const appRouter = createTRPCRouter({
   users: userRouter,
   paths: pathRouter,
   siteOptions: siteOptionsRouter,
+  leaderboard: leaderboardRouter,
 });
 
 // export type definition of API

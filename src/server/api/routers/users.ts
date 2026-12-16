@@ -79,6 +79,7 @@ export const userRouter = createTRPCRouter({
                 unlockedLocks: { set: [] },
                 unlockedQrcodes: { set: [] },
                 unlockedPaths: { set: [] },
+                lockSolves: { deleteMany: {} },
               },
             });
             await linkStartPaths(ctx.db, input.id);

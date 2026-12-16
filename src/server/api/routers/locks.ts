@@ -320,6 +320,20 @@ export const lockRouter = createTRPCRouter({
                 },
               });
             }
+            // Record the first time this user solved this lock (for the leaderboard)
+            await ctx.db.lockSolve.upsert({
+              where: {
+                userId_lockId: {
+                  userId: ctx.session.userId,
+                  lockId: input.id,
+                },
+              },
+              create: {
+                userId: ctx.session.userId,
+                lockId: input.id,
+              },
+              update: {},
+            });
             if (lock.victoryLock) {
               await sendEmail(
                 "escapestsebs@gmail.com",

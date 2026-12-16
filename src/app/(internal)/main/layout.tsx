@@ -111,6 +111,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <NavButton href="/main/locks" iconName="LockFill">
               Locks
             </NavButton>
+            {siteOptions.leaderboardEnabled ? (
+              <NavButton href="/leaderboard" iconName="TrophyFill">
+                Leaders
+              </NavButton>
+            ) : (
+              ""
+            )}
             {session.isAdmin && !isMobile ? (
               <NavButton href="/main/admin" iconName="PersonFillGear">
                 Admin

@@ -49,6 +49,7 @@ export const siteOptionsContext = createContext({
   title: "string;",
   info: "string;",
   openTime: new Date(),
+  leaderboardEnabled: false,
   rerender: () => {
     return;
   },
@@ -94,6 +95,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     title: string;
     info: string;
     openTime: Date;
+    leaderboardEnabled: boolean;
     rerender: () => void;
   }>({
     card: "",
@@ -103,6 +105,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     icon: "",
     title: "",
     openTime: new Date(),
+    leaderboardEnabled: false,
     rerender: rerender,
   });
   useEffect(() => {
@@ -127,6 +130,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           title: siteOptionsQuery.data.data.title,
           info: siteOptionsQuery.data.data.info,
           openTime: siteOptionsQuery.data.data.openTime,
+          leaderboardEnabled: siteOptionsQuery.data.data.leaderboardEnabled,
           rerender: rerender,
         });
       }
@@ -166,7 +170,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (!checkSession.data.valid && pathname.includes("/main")) {
       router.push("/");
     }
-    if (checkSession.data.valid && !pathname.includes("/main")) {
+    if (
+      checkSession.data.valid &&
+      !pathname.includes("/main") &&
+      !pathname.startsWith("/leaderboard")
+    ) {
       router.push("/main");
     }
     if (checkSession.data.valid) {

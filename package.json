@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "next build",
+    "vercel-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma db push --skip-generate; fi && next build",
     "db:push": "prisma db push",
     "db:format": "prisma format",
     "db:studio": "prisma studio --browser none",

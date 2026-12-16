@@ -62,6 +62,7 @@ export default function Admin() {
     homeText: "",
     info: "",
     openTime: new Date(),
+    leaderboardEnabled: false,
   });
   useEffect(() => {
     setInfo({
@@ -69,6 +70,7 @@ export default function Admin() {
       homeText: siteOptions.homeText,
       info: siteOptions.info,
       openTime: siteOptions.openTime,
+      leaderboardEnabled: siteOptions.leaderboardEnabled,
     });
   }, [siteOptions]);
   async function handleImageIcon(e: React.ChangeEvent<FormControlElement>) {
@@ -252,6 +254,27 @@ export default function Admin() {
           }}
         />
       </FormGroup>
+      <FormGroup className="mb-3" controlId="leaderboardEnabled">
+        <Form.Check
+          type="switch"
+          label={
+            <>
+              Public leaderboard{" "}
+              <a href="/leaderboard" target="_blank" rel="noreferrer">
+                (view)
+              </a>
+            </>
+          }
+          checked={info.leaderboardEnabled}
+          onChange={(v) =>
+            setInfo({ ...info, leaderboardEnabled: v.currentTarget.checked })
+          }
+        />
+        <Form.Text muted>
+          When on, anyone can see player names, how many locks they have
+          solved, and who solved each lock first.
+        </Form.Text>
+      </FormGroup>
       <Button
         onClick={() => {
           siteOptionsModify.mutate({
@@ -271,6 +294,10 @@ export default function Admin() {
               ? imageBufferIcon?.buffer.toString("base64")
               : undefined,
             openTime: info.openTime,
+            leaderboardEnabled:
+              info.leaderboardEnabled !== siteOptions.leaderboardEnabled
+                ? info.leaderboardEnabled
+                : undefined,
           });
         }}
       >

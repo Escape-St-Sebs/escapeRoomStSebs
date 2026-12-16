@@ -17,6 +17,7 @@ export const siteOptionsRouter = createTRPCRouter({
             icon: string;
             title: string;
             openTime: Date;
+            leaderboardEnabled: boolean;
           };
         }
     > => {
@@ -29,6 +30,7 @@ export const siteOptionsRouter = createTRPCRouter({
           title: true,
           info: true,
           openTime: true,
+          leaderboardEnabled: true,
         },
       });
       if (siteOptions) {
@@ -43,6 +45,7 @@ export const siteOptionsRouter = createTRPCRouter({
             icon: siteOptions.icon?.toString("base64") ?? "",
             // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
             openTime: siteOptions.openTime ?? new Date(),
+            leaderboardEnabled: siteOptions.leaderboardEnabled,
           },
         };
       }
@@ -62,10 +65,14 @@ export const siteOptionsRouter = createTRPCRouter({
         info: z.union([z.string(), z.undefined()]),
         title: z.union([z.string(), z.undefined()]),
         openTime: z.union([z.date(), z.undefined()]),
+        leaderboardEnabled: z.union([z.boolean(), z.undefined()]),
       }),
     )
     .mutation(async ({ input, ctx }) => {
       try {
+        if (ctx.session?.role !== "ADMIN") {
+          return { wasError: true, data: "Invalid Permission" };
+        }
         const siteOptions = await ctx.db.siteOptions.findFirst({
           select: {
             id: true,
@@ -86,6 +93,7 @@ export const siteOptionsRouter = createTRPCRouter({
               icon: input.icon ? Buffer.from(input.icon, "base64") : undefined,
               title: input.title,
               openTime: input.openTime,
+              leaderboardEnabled: input.leaderboardEnabled,
             },
           });
           return { wasError: false, data: "Modified site options" };

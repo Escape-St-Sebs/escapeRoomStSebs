@@ -18,31 +18,33 @@ generator client {
 }
 
 model SiteOptions {
-  id       String    @id @default(cuid())
-  icon     Bytes?
-  card     Bytes?
-  card2    Bytes?
-  homeText String?
-  info     String?
-  title    String?
-  openTime DateTime?
+  id                 String    @id @default(cuid())
+  icon               Bytes?
+  card               Bytes?
+  card2              Bytes?
+  homeText           String?
+  info               String?
+  title              String?
+  openTime           DateTime?
+  leaderboardEnabled Boolean   @default(false)
 }
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique
+  id              String      @id @default(cuid())
+  email           String      @unique
   name            String
   password        String
   salt            String
   resetId         Int?
   resetExpired    DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  role            String    @default("USER")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  role            String      @default("USER")
   sessions        Session?
   unlockedLocks   Lock[]
   unlockedQrcodes QrCodes[]
   unlockedPaths   Path[]
+  lockSolves      LockSolve[]
 }
 
 model Session {
@@ -133,21 +135,35 @@ model Text {
 }
 
 model Lock {
-  id            String    @id @default(cuid())
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id            String      @id @default(cuid())
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
   title         String
   combination   String
-  CardRemove    Card[]    @relation(name: "removeL")
-  CardAdd       Card[]    @relation(name: "addL")
+  CardRemove    Card[]      @relation(name: "removeL")
+  CardAdd       Card[]      @relation(name: "addL")
   User          User[]
   QrCodes       QrCodes[]
-  Path          Path?     @relation(name: "path", fields: [pathId], references: [id])
+  Path          Path?       @relation(name: "path", fields: [pathId], references: [id])
   pathId        String?
-  UnlockPath    Path?     @relation(name: "unlock", fields: [unlockPathsId], references: [id])
+  UnlockPath    Path?       @relation(name: "unlock", fields: [unlockPathsId], references: [id])
   unlockPathsId String?
-  victoryLock   Boolean   @default(false)
+  victoryLock   Boolean     @default(false)
+  solves        LockSolve[]
 
   @@index([pathId])
   @@index([unlockPathsId])
+}
+
+// Records when a user first solved a lock (used for the leaderboard)
+model LockSolve {
+  id       String   @id @default(cuid())
+  solvedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  lock     Lock     @relation(fields: [lockId], references: [id], onDelete: Cascade)
+  lockId   String
+
+  @@unique([userId, lockId])
+  @@index([lockId, solvedAt])
 }
