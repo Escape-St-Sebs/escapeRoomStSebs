@@ -6,12 +6,14 @@ import {
   CardBody,
   Col,
   Container,
+  OverlayTrigger,
   ProgressBar,
   Row,
   Spinner,
   Tab,
   Table,
   Tabs,
+  Tooltip,
 } from "react-bootstrap";
 import { TrophyFill } from "react-bootstrap-icons";
 import { api } from "~/trpc/react";
@@ -64,27 +66,39 @@ export default function Leaderboard() {
                         </thead>
                         <tbody>
                           {data.players.map((p) => (
-                            <tr key={p.rank}>
-                              <td className="fw-bold">
-                                {MEDAL_COLORS[p.rank] ? (
-                                  <TrophyFill
-                                    color={MEDAL_COLORS[p.rank]}
-                                    title={`#${p.rank}`}
+                            <OverlayTrigger
+                              key={p.rank}
+                              placement="top"
+                              overlay={
+                                <Tooltip id={`last-solve-${p.rank}`}>
+                                  {p.lastSolvedAt
+                                    ? `Last solved ${moment(p.lastSolvedAt).format("MMM D, h:mm a")} (${moment(p.lastSolvedAt).fromNow()})`
+                                    : "No solve time recorded"}
+                                </Tooltip>
+                              }
+                            >
+                              <tr tabIndex={0} style={{ cursor: "default" }}>
+                                <td className="fw-bold">
+                                  {MEDAL_COLORS[p.rank] ? (
+                                    <TrophyFill
+                                      color={MEDAL_COLORS[p.rank]}
+                                      title={`#${p.rank}`}
+                                    />
+                                  ) : (
+                                    p.rank
+                                  )}
+                                </td>
+                                <td>{p.name}</td>
+                                <td>
+                                  <ProgressBar
+                                    now={p.solved}
+                                    max={Math.max(data.totalLocks, 1)}
+                                    label={`${p.solved} / ${data.totalLocks}`}
+                                    style={{ height: "1.25rem" }}
                                   />
-                                ) : (
-                                  p.rank
-                                )}
-                              </td>
-                              <td>{p.name}</td>
-                              <td>
-                                <ProgressBar
-                                  now={p.solved}
-                                  max={Math.max(data.totalLocks, 1)}
-                                  label={`${p.solved} / ${data.totalLocks}`}
-                                  style={{ height: "1.25rem" }}
-                                />
-                              </td>
-                            </tr>
+                                </td>
+                              </tr>
+                            </OverlayTrigger>
                           ))}
                         </tbody>
                       </Table>
